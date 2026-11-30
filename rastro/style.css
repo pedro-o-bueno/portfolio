@@ -15,11 +15,13 @@
   --serif: Georgia, "Times New Roman", serif;
   --sans: "Segoe UI", Arial, sans-serif;
   --mono: "Cascadia Mono", Consolas, monospace;
+  --sheet-hover: #fffdf8;
+  --cream: #fffdf6;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 * { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -88,6 +90,7 @@ a:focus-visible {
   font: 700 25px/1 var(--serif);
   letter-spacing: -.04em;
   text-decoration: none;
+  transition: color 150ms ease;
 }
 
 .main-nav {
@@ -96,6 +99,7 @@ a:focus-visible {
   gap: clamp(16px, 2.4vw, 36px);
 }
 
+/* Links: o sublinhado de 1 px é desenhado da esquerda para a direita (só com ponteiro fino) */
 .main-nav a,
 .text-link {
   min-height: 44px;
@@ -104,18 +108,20 @@ a:focus-visible {
   gap: .4em;
   font-size: 15px;
   font-weight: 650;
-  text-underline-offset: .22em;
-  text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  transition: text-decoration-color 140ms ease, color 140ms ease;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: background-size 150ms var(--ease-out), color 150ms ease;
 }
-.main-nav a:hover,
-.text-link:hover {
-  color: var(--accent);
+/* Links soltos no texto mantêm sublinhado em repouso: o link não depende só da cor */
+.text-link {
   text-decoration: underline;
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
 }
-.text-link { text-decoration: underline; text-decoration-color: var(--rule); }
 
 /* Ação única: Conversar sobre um projeto */
 .button {
@@ -133,12 +139,13 @@ a:focus-visible {
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
-  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+  transition-property: transform, background-color, border-color;
+  transition-duration: 120ms;
+  transition-timing-function: var(--ease-out), ease, ease;
 }
-.button:hover { background: var(--action-hover); border-color: var(--action-hover); transform: translateY(-1px); }
-.button:active { transform: translateY(1px); }
+.button:active { transform: scale(0.97); }
 
-main { overflow-x: clip; }
+main { min-width: 0; }
 
 .wrap {
   width: min(100% - 48px, 1200px);
@@ -244,29 +251,28 @@ h2 {
 }
 .journey-head p { margin: 0; color: var(--muted); }
 
+/* Régua do caderno: só CSS. O texto das notas está no HTML desde o primeiro quadro.
+   Em repouso (sem suporte a animação, sem JS, movimento reduzido) a régua está inteira. */
+.route { position: relative; }
+.spine {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: 51px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(1);
+  transform-origin: top center;
+  pointer-events: none;
+}
 .route-list {
-  --progress: 100%;
   position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--rule);
 }
-/* Sem JS: trilha completa. Com JS (trail-live): base discreta + trecho percorrido. */
-.route-list::before,
-.route-list::after {
-  position: absolute;
-  top: 0;
-  left: 34px;
-  width: 2px;
-  content: "";
-  pointer-events: none;
-}
-.route-list::before { bottom: 0; background: var(--accent); }
-.route-list::after { display: none; height: var(--progress); background: var(--accent); }
-.trail-live .route-list::before { background: var(--rule); }
-.trail-live .route-list::after { display: block; }
-
 .route-step {
   position: relative;
   display: grid;
@@ -276,32 +282,42 @@ h2 {
   padding: 28px 20px 30px 0;
   border-bottom: 1px solid var(--rule);
 }
+.tick {
+  position: absolute;
+  z-index: 1;
+  top: 41px;
+  left: 58px;
+  width: 16px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(1);
+  transform-origin: left center;
+  pointer-events: none;
+}
 .step-index {
   position: relative;
   z-index: 1;
   width: 70px;
-  min-height: 40px;
-  display: grid;
-  place-items: start center;
-  padding-top: 1px;
-  background: var(--paper);
+  min-height: 44px;
+  display: block;
+  padding-top: 2px;
   color: var(--accent);
   font: 700 14px/1.6 var(--mono);
 }
 .step-index::before {
   position: absolute;
-  top: 26px;
-  left: 29px;
+  z-index: 1;
+  top: 8px;
+  left: 46px;
   width: 12px;
   height: 12px;
   border: 2px solid var(--accent);
   border-radius: 50%;
   background: var(--accent);
   content: "";
-  transition: background-color 200ms ease;
+  transform: scale(1);
+  transform-origin: center;
 }
-.trail-live .step-index::before { background: var(--paper); }
-.trail-live .is-reached .step-index::before { background: var(--accent); }
 
 .step-heading { padding-top: 1px; }
 .step-heading h3 {
@@ -309,12 +325,16 @@ h2 {
   font: 500 clamp(23px, 2.5vw, 31px)/1.15 var(--serif);
 }
 
+/* Nota: não é controle. Sem foco, sem cursor de clique, sem elevação */
 .step-note {
   max-width: 58ch;
   padding: 17px 20px 18px;
   background: var(--sheet);
   border: 1px solid var(--rule);
   border-left: 4px solid var(--accent);
+  transition-property: border-left-color, background-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
 }
 .sample-label { display: inline-block; text-transform: uppercase; }
 .step-note p { margin: 8px 0 0; line-height: 1.55; }
@@ -362,7 +382,6 @@ h2 {
 .closing h2 { max-width: 18ch; margin: 0 auto 15px; }
 .closing p { max-width: 50ch; margin: 0 auto 23px; color: #f0eee6; }
 .closing .button { border-color: #fffdf6; background: #fffdf6; color: var(--ink); }
-.closing .button:hover { border-color: #e6dfd0; background: #e6dfd0; }
 .closing .button:focus-visible { outline-color: #fffdf6; }
 
 .site-footer {
@@ -377,10 +396,109 @@ h2 {
 }
 .site-footer p { margin: 0; }
 
+
 /* Cabeçalho fixo somente quando há altura de sobra */
 @media (min-width: 761px) and (min-height: 700px) {
   html { scroll-padding-top: 7.5rem; }
   .site-header { position: sticky; z-index: 10; top: 0; }
+}
+
+/* Hover só com ponteiro fino: toque não herda estados de hover */
+@media (hover: hover) and (pointer: fine) {
+  .wordmark:hover { color: var(--accent); }
+  .main-nav a:hover,
+  .text-link:hover {
+    color: var(--accent);
+    background-size: 100% 1px;
+  }
+  .button:hover {
+    background: var(--action-hover);
+    border-color: var(--action-hover);
+    transform: translateY(-1px);
+    transition-duration: 150ms;
+  }
+  .button:hover:active { transform: translateY(-1px) scale(0.97); }
+  .closing .button:hover { border-color: #e6dfd0; background: #e6dfd0; }
+  .step-note:hover {
+    border-left-color: var(--ink);
+    background: var(--sheet-hover);
+  }
+}
+
+/* Movimento com função: entrada do hero (uma vez) e régua que acompanha a rolagem */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .rise-fade { animation: fade-in 400ms var(--ease-out) both; }
+  .rise-title { animation: rise-10 680ms var(--ease-out) both; }
+  .rise-lead { animation: rise-6 520ms var(--ease-out) 80ms both; }
+  .rise-quiet { animation: fade-in 400ms var(--ease-out) 80ms both; }
+
+  @supports (animation-timeline: view()) {
+    /* A linha do tempo fica no ancestral parado; o traço (que se transforma) só a consome */
+    .route { view-timeline-name: --route; view-timeline-axis: block; }
+    .spine {
+      animation: draw-y linear both;
+      animation-timeline: --route;
+      animation-range: entry 8% cover 70%;
+    }
+    .route-step:nth-child(1) { view-timeline-name: --step-1; view-timeline-axis: block; }
+    .route-step:nth-child(2) { view-timeline-name: --step-2; view-timeline-axis: block; }
+    .route-step:nth-child(3) { view-timeline-name: --step-3; view-timeline-axis: block; }
+    .route-step:nth-child(4) { view-timeline-name: --step-4; view-timeline-axis: block; }
+    .route-step:nth-child(1) .tick,
+    .route-step:nth-child(1) .step-index::before { animation-timeline: --step-1; }
+    .route-step:nth-child(2) .tick,
+    .route-step:nth-child(2) .step-index::before { animation-timeline: --step-2; }
+    .route-step:nth-child(3) .tick,
+    .route-step:nth-child(3) .step-index::before { animation-timeline: --step-3; }
+    .route-step:nth-child(4) .tick,
+    .route-step:nth-child(4) .step-index::before { animation-timeline: --step-4; }
+    .tick {
+      animation: draw-x linear both;
+      animation-range: entry 20% entry 80%;
+    }
+    .step-index::before {
+      animation: seal linear both;
+      animation-range: entry 35% entry 100%;
+    }
+  }
+
+  /* Sem linha do tempo de rolagem: a régua toca uma vez ao carregar; o conteúdo não espera */
+  @supports not (animation-timeline: view()) {
+    .spine { animation: draw-y 1100ms var(--ease-in-out) 200ms both; }
+    .tick { animation: draw-x 420ms var(--ease-out) both; }
+    .route-step:nth-child(1) .tick { animation-delay: 280ms; }
+    .route-step:nth-child(2) .tick { animation-delay: 400ms; }
+    .route-step:nth-child(3) .tick { animation-delay: 500ms; }
+    .route-step:nth-child(4) .tick { animation-delay: 580ms; }
+    .step-index::before { animation: seal 420ms var(--ease-out) both; }
+    .route-step:nth-child(1) .step-index::before { animation-delay: 320ms; }
+    .route-step:nth-child(2) .step-index::before { animation-delay: 440ms; }
+    .route-step:nth-child(3) .step-index::before { animation-delay: 540ms; }
+    .route-step:nth-child(4) .step-index::before { animation-delay: 620ms; }
+  }
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-10 {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise-6 {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw-y {
+  from { transform: scaleY(0.02); }
+  to { transform: scaleY(1); }
+}
+@keyframes draw-x {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(1); }
+}
+@keyframes seal {
+  from { opacity: 0.4; transform: scale(0.45); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (max-width: 760px) {
@@ -394,10 +512,12 @@ h2 {
   h1 { max-width: 13ch; font-size: clamp(40px, 11vw, 58px); }
   .journey { padding: 58px 0 64px; }
   .journey-head { grid-template-columns: 1fr; gap: 14px; margin-bottom: 28px; }
-  .route-list::before, .route-list::after { left: 19px; }
+  .spine { left: 26px; }
   .route-step { grid-template-columns: 43px minmax(0, 1fr); gap: 6px 15px; padding: 22px 0 24px; }
-  .step-index { grid-row: span 2; width: 40px; }
-  .step-index::before { left: 13px; }
+  /* No mobile o numeral some (já é aria-hidden); ficam o ponto e o traço curto */
+  .tick { left: 32px; top: 35px; width: 10px; }
+  .step-index { grid-row: span 2; width: 40px; color: transparent; font-size: 0; }
+  .step-index::before { left: 20px; top: 8px; }
   .step-heading { padding-top: 0; }
   .step-note { grid-column: 2; margin-top: 7px; padding: 14px 15px; }
   .step-note dl div { grid-template-columns: 1fr; gap: 0; }
@@ -415,11 +535,21 @@ h2 {
   .step-note { padding-inline: 12px; }
 }
 
+/* Movimento reduzido: sem deslocamento nem escala; régua inteira; trocas de cor permanecem */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
+  .rise-fade, .rise-title, .rise-lead, .rise-quiet,
+  .spine, .tick, .step-index::before { animation: none; }
+  .spine, .tick { transform: none; }
+  .step-index::before { opacity: 1; transform: none; }
+  .button {
+    transition-property: background-color, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: ease;
   }
-  .button:hover, .button:active { transform: none; }
+  .button:hover, .button:active, .button:hover:active { transform: none; }
+}
+
+@media (prefers-contrast: more) {
+  .step-note, .vsl-frame { border-color: var(--ink); }
 }
